@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useSettings } from "@/context/SettingsContext";
 
 export function SettingsPage() {
@@ -17,6 +17,20 @@ export function SettingsPage() {
 
       <p className="muted" style={{ marginTop: 0, marginBottom: 18 }}>
         Stored only in this browser — no sign-in.
+      </p>
+
+      <div className="settings-row">
+        <span>Track sessions (local)</span>
+        <button
+          type="button"
+          className={`toggle ${settings.trackSessions ? "on" : ""}`}
+          onClick={() => patchSettings({ trackSessions: !settings.trackSessions })}
+          aria-pressed={settings.trackSessions}
+          aria-label="Toggle local session tracking"
+        />
+      </div>
+      <p className="muted" style={{ marginTop: -4, marginBottom: 14 }}>
+        Counts completed sessions and a day streak on this device only. See Journey for the scoreboard.
       </p>
 
       <div className="settings-row">
@@ -52,6 +66,15 @@ export function SettingsPage() {
           aria-pressed={settings.theme === "light"}
           aria-label="Toggle light theme"
         />
+      </div>
+
+      <div className="stack" style={{ marginTop: 22 }}>
+        <Link to="/journey" className="btn btn-secondary" style={{ textAlign: "center" }}>
+          Open Journey
+        </Link>
+        <Link to="/resources" className="btn btn-secondary" style={{ textAlign: "center" }}>
+          Crisis lines and privacy
+        </Link>
       </div>
     </div>
   );

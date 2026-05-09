@@ -5,12 +5,15 @@ export interface AppSettings {
   haptics: boolean;
   sound: boolean;
   theme: "dark" | "light";
+  /** When true, completed sessions update local streak/total only (still no cloud). */
+  trackSessions: boolean;
 }
 
 const defaultSettings: AppSettings = {
   haptics: true,
   sound: false,
   theme: "dark",
+  trackSessions: false,
 };
 
 export function getOnboardingDone(): boolean {
@@ -38,6 +41,8 @@ export function loadSettings(): AppSettings {
       haptics: typeof parsed.haptics === "boolean" ? parsed.haptics : defaultSettings.haptics,
       sound: typeof parsed.sound === "boolean" ? parsed.sound : defaultSettings.sound,
       theme: parsed.theme === "light" ? "light" : "dark",
+      trackSessions:
+        typeof parsed.trackSessions === "boolean" ? parsed.trackSessions : defaultSettings.trackSessions,
     };
   } catch {
     return { ...defaultSettings };

@@ -9,6 +9,8 @@ import { TechniquePickerPage } from "@/pages/TechniquePickerPage";
 import { SessionPage } from "@/pages/SessionPage";
 import { SessionDonePage } from "@/pages/SessionDonePage";
 import { SettingsPage } from "@/pages/SettingsPage";
+import { ResourcesPage } from "@/pages/ResourcesPage";
+import { JourneyPage } from "@/pages/JourneyPage";
 
 export default function App() {
   return (
@@ -24,6 +26,8 @@ export default function App() {
             <Route path="/session/:techniqueId" element={<SessionPage />} />
             <Route path="/session/:techniqueId/done" element={<SessionDonePage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/resources" element={<ResourcesPage />} />
+            <Route path="/journey" element={<JourneyPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

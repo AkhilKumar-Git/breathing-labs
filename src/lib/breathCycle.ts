@@ -25,6 +25,10 @@ export function flattenTechnique(t: Technique): FlatPhase[] {
   return out;
 }
 
+export function totalCycleSeconds(t: Technique): number {
+  return flattenTechnique(t).reduce((sum, p) => sum + p.seconds, 0);
+}
+
 export function labelForPhase(kind: FlatPhase["kind"]): string {
   switch (kind) {
     case "inhale":

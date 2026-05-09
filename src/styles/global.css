@@ -388,6 +388,25 @@ button {
   border-color: rgba(91, 159, 212, 0.45);
 }
 
+.mood-chip-selected {
+  border-color: rgba(91, 159, 212, 0.55);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breath-orb {
+    animation: none !important;
+    transform: scale(0.9);
+  }
+  .breath-orb-anim-in,
+  .breath-orb-anim-out,
+  .breath-orb-anim-hold-full,
+  .breath-orb-anim-hold-empty {
+    animation: none !important;
+  }
+}
+
 .onboarding-check {
   display: flex;
   gap: 12px;

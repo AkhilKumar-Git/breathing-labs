@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
+import { useSettings } from "@/context/SettingsContext";
+import { daysSinceLastSession, loadSessionStats } from "@/lib/sessionStats";
 import type { UseCase } from "@/types";
 
 const filledIconStyle: CSSProperties = {
@@ -56,6 +58,11 @@ const cases: {
 ];
 
 export function HomePage() {
+  const { settings } = useSettings();
+  const stats = loadSessionStats();
+  const showNudge =
+    settings.trackSessions && stats.totalSessions > 0 && daysSinceLastSession(stats) >= 1;
+
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-background font-sans text-on-background antialiased selection:bg-primary/30">
       <header className="sticky top-0 z-40 border-b border-white/5 bg-primary-container/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] backdrop-blur-2xl">
@@ -65,13 +72,13 @@ export function HomePage() {
             Breathing Labs
           </div>
           <div className="flex items-center gap-1 text-indigo-400 sm:gap-4">
-            <button
-              type="button"
+            <Link
+              to="/resources#reminders"
               className="rounded-full p-2 transition-colors duration-300 hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-primary/50 active:scale-95 active:opacity-80"
-              aria-label="Notifications"
+              aria-label="Reminders and resources"
             >
               <span className="material-symbols-outlined">notifications</span>
-            </button>
+            </Link>
             <Link
               to="/settings"
               className="rounded-full p-2 transition-colors duration-300 hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-primary/50 active:scale-95 active:opacity-80"
@@ -99,6 +106,22 @@ export function HomePage() {
             Breathe deeply. We will guide you to a calmer center based on how you feel right now.
           </p>
         </div>
+
+        {showNudge ? (
+          <div className="mx-auto mb-8 w-full max-w-2xl rounded-xl border border-indigo-500/25 bg-indigo-500/10 px-5 py-4 text-left text-sm leading-relaxed text-indigo-100 shadow-[0_0_24px_rgba(99,102,241,0.12)]">
+            <p className="m-0 font-medium text-indigo-50">Friendly check-in</p>
+            <p className="mt-1 text-indigo-200/90">
+              It&apos;s been a little while since your last session. Even one short round helps —
+              like tightening one bolt before the whole line runs smoother.
+            </p>
+            <Link
+              to="/stress/techniques"
+              className="mt-3 inline-flex items-center justify-center rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-400"
+            >
+              Start a quick round
+            </Link>
+          </div>
+        ) : null}
 
         <div className="grid w-full max-w-5xl grid-cols-1 gap-6 md:grid-cols-3">
           {cases.map((c) => (
@@ -139,10 +162,13 @@ export function HomePage() {
             </span>
             Sanctuary
           </span>
-          <span className="flex flex-col items-center justify-center px-4 py-1 font-sans text-[10px] font-medium text-slate-500 opacity-60">
+          <Link
+            to="/journey"
+            className="flex flex-col items-center justify-center px-4 py-1 font-sans text-[10px] font-medium text-slate-500 opacity-90 transition-colors hover:text-slate-300"
+          >
             <span className="material-symbols-outlined mb-1 text-xl">insights</span>
             Journey
-          </span>
+          </Link>
           <Link
             to="/settings"
             className="flex flex-col items-center justify-center px-4 py-1 font-sans text-[10px] font-medium text-slate-500 opacity-60 transition-all hover:text-slate-300"
@@ -161,15 +187,15 @@ export function HomePage() {
           </div>
           <div className="flex flex-col items-center gap-6 md:flex-row">
             <nav className="flex flex-wrap justify-center gap-6 font-sans text-sm text-slate-500">
-              <a className="transition-colors hover:text-indigo-300" href="#">
-                Privacy Policy
-              </a>
-              <a className="transition-colors hover:text-indigo-300" href="#">
-                Terms of Service
-              </a>
-              <a className="transition-colors hover:text-indigo-300" href="#">
-                Help Center
-              </a>
+              <Link className="transition-colors hover:text-indigo-300" to="/resources#privacy">
+                Privacy
+              </Link>
+              <Link className="transition-colors hover:text-indigo-300" to="/resources#terms">
+                Terms
+              </Link>
+              <Link className="transition-colors hover:text-indigo-300" to="/resources#crisis">
+                Help and crisis
+              </Link>
             </nav>
             <p className="text-center font-sans text-sm text-slate-500 md:mt-0 md:text-left">
               © {new Date().getFullYear()} Breathing Labs. Breathe deep, stay present.

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "r
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { getTechnique, isUseCase } from "@/data/techniques";
 import { flattenTechnique, labelForPhase } from "@/lib/breathCycle";
+import { formatClock, parseDurationMinutesParam } from "@/lib/durationParams";
 import { playPhaseChime } from "@/lib/audioCue";
 import { phaseChangeHaptic } from "@/lib/haptics";
 import { useSettings } from "@/context/SettingsContext";
@@ -33,21 +34,28 @@ export function SessionPage() {
   const technique = techniqueId ? getTechnique(techniqueId) : undefined;
   const useCaseParam = searchParams.get("useCase") ?? "";
   const useCase = isUseCase(useCaseParam) ? useCaseParam : null;
+  const durationMinutes = parseDurationMinutesParam(searchParams.get("durationMinutes"));
+  const durationSeconds = durationMinutes > 0 ? durationMinutes * 60 : 0;
 
   const phases = useMemo(() => (technique ? flattenTechnique(technique) : []), [technique]);
   const reducer = useMemo(() => makeReducer(phases), [phases]);
 
   const [state, dispatch] = useReducer(reducer, { phaseIndex: 0, remaining: 1 });
   const [paused, setPaused] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
+
+  const endedRef = useRef(false);
 
   const lastCuedPhase = useRef(-1);
 
   useEffect(() => {
+    endedRef.current = false;
+    setElapsed(0);
     lastCuedPhase.current = -1;
     dispatch({ type: "reset" });
-  }, [phases]);
+  }, [phases, techniqueId]);
 
   useEffect(() => {
     if (phases.length === 0) return;
@@ -63,16 +71,38 @@ export function SessionPage() {
     if (phases.length === 0) return;
     const id = window.setInterval(() => {
       if (pausedRef.current) return;
+      if (endedRef.current) return;
       dispatch({ type: "tick" });
+      setElapsed((e) => e + 1);
     }, 1000);
     return () => window.clearInterval(id);
   }, [phases.length]);
 
   const stopSession = useCallback(() => {
-    const q = useCase ? `?useCase=${useCase}` : "";
-    if (techniqueId) navigate(`/session/${techniqueId}/done${q}`);
-    else navigate("/");
+    if (endedRef.current) return;
+    endedRef.current = true;
+    const recordKey =
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `${techniqueId ?? "x"}-${Date.now()}`;
+    const search = useCase ? `?useCase=${encodeURIComponent(useCase)}` : "";
+    if (techniqueId) {
+      navigate(
+        { pathname: `/session/${techniqueId}/done`, search, state: { recordKey } },
+        { replace: false },
+      );
+    } else {
+      navigate("/");
+    }
   }, [navigate, techniqueId, useCase]);
+
+  useEffect(() => {
+    if (durationSeconds <= 0) return;
+    if (endedRef.current) return;
+    if (elapsed >= durationSeconds) {
+      stopSession();
+    }
+  }, [elapsed, durationSeconds, stopSession]);
 
   if (!technique || phases.length === 0) {
     return (
@@ -87,6 +117,8 @@ export function SessionPage() {
 
   const phase = phases[state.phaseIndex];
   const phaseLabel = labelForPhase(phase.kind);
+  const sessionRemaining =
+    durationSeconds > 0 ? Math.max(0, durationSeconds - elapsed) : null;
 
   return (
     <div className="app-shell" style={{ justifyContent: "space-between" }}>
@@ -100,6 +132,12 @@ export function SessionPage() {
       </header>
 
       <div className="session-stage">
+        {sessionRemaining !== null ? (
+          <p className="muted" style={{ margin: 0 }}>
+            {paused ? "Paused — " : null}
+            Run ends in <strong style={{ color: "var(--text)" }}>{formatClock(sessionRemaining)}</strong>
+          </p>
+        ) : null}
         <div className="breath-orb-wrap" aria-live="polite">
           <BreathOrb kind={phase.kind} seconds={phase.seconds} phaseKey={state.phaseIndex} />
         </div>
