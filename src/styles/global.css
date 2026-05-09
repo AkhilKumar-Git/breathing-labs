@@ -20,7 +20,7 @@
   --anxiety-soft: rgba(124, 108, 240, 0.22);
   --radius-lg: 18px;
   --radius-md: 12px;
-  --font: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
 }
